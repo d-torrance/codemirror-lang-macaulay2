@@ -1,4 +1,4 @@
-import { Macaulay2Mode } from "../grammar.js";
+import { Macaulay2Mode } from "./grammar.js";
 
 declare const CodeMirror: {
   defineSimpleMode(name: string, states: object): void;
