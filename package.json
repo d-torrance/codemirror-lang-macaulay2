@@ -47,7 +47,7 @@
     "dist/"
   ],
   "scripts": {
-    "test": "mocha test/test.js",
+    "test": "mocha",
     "build": "rollup -c",
     "check:exports": "attw --pack --profile node16 . && publint",
     "prepack": "npm run build",
