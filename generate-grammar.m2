@@ -1,3 +1,3 @@
 needsPackage "Style"
 
-generateGrammar("src/grammar.ts", demark_"|")
+generateGrammar("src/legacy/grammar.ts", demark_"|")
