@@ -1,3 +1,4 @@
+import { completeFromList, ifNotIn } from "@codemirror/autocomplete";
 import {
   LRLanguage,
   LanguageSupport,
@@ -8,6 +9,7 @@ import {
 } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 import { configureNesting, parser, simpleDocParser } from "lezer-macaulay2";
+import { constants, functions, keywords, types } from "./completions.js";
 
 // An unterminated comment or string has no closing delimiter.
 const foldDelimited =
@@ -58,6 +60,28 @@ export const macaulay2Language = unnestedLanguage.configure({
   }),
 });
 
+const withType = (labels: string[], type: string) =>
+  labels.map((label) => ({ label, type }));
+
+const completion = ifNotIn(
+  [
+    "LineComment",
+    "BlockComment",
+    "ShebangComment",
+    "String",
+    "TripleSlashString",
+  ],
+  completeFromList([
+    ...withType(constants, "constant"),
+    ...withType(keywords, "keyword"),
+    ...withType(types, "type"),
+    ...withType(functions, "function"),
+  ]),
+);
+
 export function macaulay2() {
-  return new LanguageSupport(macaulay2Language);
+  return new LanguageSupport(
+    macaulay2Language,
+    macaulay2Language.data.of({ autocomplete: completion }),
+  );
 }

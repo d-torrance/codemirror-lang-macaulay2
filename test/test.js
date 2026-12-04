@@ -1,5 +1,6 @@
 import { macaulay2 } from "../dist/index.js";
 import { fileTests } from "@lezer/generator/dist/test";
+import { CompletionContext } from "@codemirror/autocomplete";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import * as assert from "assert";
@@ -25,14 +26,46 @@ for (let file of fs.readdirSync(caseDir)) {
   });
 }
 
-describe("nesting", function () {
-  it("applies the language data in TEST blocks", function () {
-    let doc = "TEST ///\nassert true\n///";
-    let state = EditorState.create({ doc, extensions: [macaulay2()] });
-    ensureSyntaxTree(state, doc.length);
-    let pos = doc.indexOf("assert");
-    assert.deepEqual(state.languageDataAt("commentTokens", pos), [
-      { line: "--", block: { open: "-*", close: "*-" } },
-    ]);
+// An editor state for doc, fully parsed.
+function stateOf(doc) {
+  let state = EditorState.create({ doc, extensions: [macaulay2()] });
+  ensureSyntaxTree(state, doc.length);
+  return state;
+}
+
+// The labels completed at pos, by default the end of doc.
+function complete(doc, pos = doc.length) {
+  let state = stateOf(doc);
+  let [source] = state.languageDataAt("autocomplete", pos);
+  let result = source(new CompletionContext(state, pos, true));
+  return result?.options.map(({ label, type }) => `${label}:${type}`);
+}
+
+describe("language support", function () {
+  describe("nesting", function () {
+    it("applies the language data in TEST blocks", function () {
+      let doc = "TEST ///\nassert true\n///";
+      let state = stateOf(doc);
+      let pos = doc.indexOf("assert");
+      assert.deepEqual(state.languageDataAt("commentTokens", pos), [
+        { line: "--", block: { open: "-*", close: "*-" } },
+      ]);
+    });
+  });
+
+  describe("completion", function () {
+    it("completes builtins", function () {
+      let options = complete("I = monomialCurve");
+      assert.ok(options.includes("monomialCurveIdeal:function"));
+      assert.ok(options.includes("then:keyword"));
+      assert.ok(options.includes("Ideal:type"));
+      assert.ok(options.includes("true:constant"));
+    });
+
+    it("skips comments and strings", function () {
+      assert.equal(complete("-- monomialCurve"), undefined);
+      assert.equal(complete('"monomialCurve"', 14), undefined);
+      assert.equal(complete('"monomialCurve'), undefined);
+    });
   });
 });

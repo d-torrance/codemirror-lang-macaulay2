@@ -57,6 +57,7 @@
     "clean": "rm -rf demo/bundle.js* dist"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.0.0",
     "@codemirror/language": "^6.0.0",
     "lezer-macaulay2": "^0.3.0"
   },
