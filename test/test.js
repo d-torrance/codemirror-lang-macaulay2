@@ -95,6 +95,16 @@ describe("language support", function () {
         { line: "--", block: { open: "-*", close: "*-" } },
       ]);
     });
+
+    it("leaves empty docstrings as strings", function () {
+      for (let doc of ["doc ///", "doc //////", "TEST ///", "TEST //////"]) {
+        let tree = ensureSyntaxTree(stateOf(doc), doc.length);
+        assert.equal(
+          tree.resolveInner(doc.length, -1).name,
+          "TripleSlashString",
+        );
+      }
+    });
   });
 
   describe("completion", function () {
