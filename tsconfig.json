@@ -5,7 +5,8 @@
     "module": "es2020",
     "newLine": "lf",
     "declaration": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "rootDir": "src",
     "outDir": "dist"
   },
   "include": ["src/**/*.ts"]
