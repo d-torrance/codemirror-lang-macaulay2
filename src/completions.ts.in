@@ -1,0 +1,17 @@
+// @M2BANNER@
+
+export const constants = [
+  @M2CONSTANTS@,
+];
+
+export const keywords = [
+  @M2KEYWORDS@,
+];
+
+export const types = [
+  @M2DATATYPES@,
+];
+
+export const functions = [
+  @M2FUNCTIONS@,
+];
