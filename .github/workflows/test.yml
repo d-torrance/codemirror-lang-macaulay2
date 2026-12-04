@@ -26,6 +26,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Check the package's exports
+        run: npm run check:exports
+
   test:
     runs-on: ubuntu-latest
     strategy:
