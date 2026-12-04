@@ -1,3 +1,15 @@
+## version 0.4.0
+
+- Release date: 2026-12-04
+- Use lezer-macaulay2 for the CodeMirror 6 language, with indentation,
+  folding, and comment and bracket handling, also in TEST blocks and
+  docstrings
+- `macaulay2()` now returns a `LanguageSupport`; the language itself is
+  exported as `macaulay2Language`
+- Add autocompletion of Macaulay2 symbols
+- Fix the type declarations of the legacy CodeMirror 5 module
+- Add type declarations for the CommonJS builds
+
 ## version 0.3.2
 
 - Release date: 2026-11-27
