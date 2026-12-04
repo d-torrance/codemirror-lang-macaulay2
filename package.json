@@ -49,6 +49,7 @@
   "scripts": {
     "test": "mocha test/test.js",
     "build": "rollup -c",
+    "check:exports": "attw --pack --profile node16 . && publint",
     "prepack": "npm run build",
     "demo": "rollup -c demo-rollup.config.js && serve demo",
     "update": "M2 --script generate-grammar.m2",
@@ -62,6 +63,7 @@
     "lezer-macaulay2": "^0.3.0"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@codemirror/state": "^6.5.2",
     "@codemirror/view": "^6.39.15",
     "@eslint/js": "^9.39.2",
@@ -78,6 +80,7 @@
     "mocha": "^12.0.3",
     "prettier": "^3.7.4",
     "prettylint": "^2.0.0",
+    "publint": "^0.3.25",
     "rollup": "^2.60.2",
     "serve": "^14.2.4",
     "tslib": "^2.8.1",
