@@ -12,7 +12,7 @@
   "homepage": "https://github.com/d-torrance/codemirror-lang-macaulay2",
   "repository": {
     "type": "git",
-    "url": "https://github.com/d-torrance/codemirror-lang-macaulay2"
+    "url": "git+https://github.com/d-torrance/codemirror-lang-macaulay2.git"
   },
   "bugs": {
     "url": "https://github.com/d-torrance/codemirror-lang-macaulay2/issues"
