@@ -5,7 +5,7 @@ false
 
 ==>
 
-Document(atom,atom)
+Program(Boolean,Boolean)
 
 # Identifiers
 
@@ -14,7 +14,7 @@ twoThree
 
 ==>
 
-Document(variableName,variableName)
+Program(Identifier,Identifier)
 
 # Strings
 
@@ -23,7 +23,7 @@ Document(variableName,variableName)
 
 ==>
 
-Document(string,string)
+Program(String,String)
 
 # Applications
 
@@ -32,4 +32,18 @@ print "DONE"
 
 ==>
 
-Document(keyword,atom,keyword,"variableName.definition",string,string,string,"variableName.definition",string)
+Program(
+  IfExpr(if,Boolean,ThenClause(then,
+    Application(BuiltinFunction,ParenExpr("(",
+      BinaryExpr(BinaryExpr(String,Operator,String),Operator,String),")")))),
+  Application(BuiltinFunction,String))
+
+# Assignments
+
+f = x -> x^2
+
+==>
+
+Program(
+  BinaryExpr(Definition,AssignmentOp,
+    BinaryExpr(Definition,FunctionOp,BinaryExpr(Identifier,ArithmeticOp,Integer))))
