@@ -1,7 +1,11 @@
 import { macaulay2 } from "../dist/index.js";
 import { fileTests } from "@lezer/generator/dist/test";
 import { CompletionContext } from "@codemirror/autocomplete";
-import { ensureSyntaxTree } from "@codemirror/language";
+import {
+  ensureSyntaxTree,
+  foldable,
+  getIndentation,
+} from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import * as assert from "assert";
 
@@ -41,7 +45,47 @@ function complete(doc, pos = doc.length) {
   return result?.options.map(({ label, type }) => `${label}:${type}`);
 }
 
+// The fold range starting on the first line of doc.
+function firstLineFold(doc) {
+  let state = stateOf(doc);
+  let line = state.doc.line(1);
+  return foldable(state, line.from, line.to);
+}
+
 describe("language support", function () {
+  describe("indentation", function () {
+    for (let open of ["(", "[", "{", "<|"])
+      it(`indents inside ${open}`, function () {
+        let doc = `f${open}\n`;
+        assert.equal(getIndentation(stateOf(doc), doc.length), 2);
+      });
+
+    it("dedents a closing bracket", function () {
+      let doc = "f(\n  x\n)";
+      assert.equal(getIndentation(stateOf(doc), doc.length - 1), 0);
+    });
+
+    it("indents in TEST blocks", function () {
+      let doc = "TEST ///\nf(\n";
+      assert.equal(getIndentation(stateOf(doc), doc.length), 2);
+    });
+  });
+
+  describe("folding", function () {
+    it("folds brackets", function () {
+      assert.deepEqual(firstLineFold("{\n  1,\n  2\n}"), { from: 1, to: 11 });
+    });
+
+    it("folds block comments", function () {
+      assert.deepEqual(firstLineFold("-* a\nb *-"), { from: 2, to: 7 });
+    });
+
+    it("folds strings to their end", function () {
+      assert.deepEqual(firstLineFold("///\nfoo\n///"), { from: 3, to: 8 });
+      assert.deepEqual(firstLineFold("///\nfoo\nbar"), { from: 3, to: 11 });
+    });
+  });
+
   describe("nesting", function () {
     it("applies the language data in TEST blocks", function () {
       let doc = "TEST ///\nassert true\n///";
