@@ -58,7 +58,7 @@
   },
   "dependencies": {
     "@codemirror/language": "^6.0.0",
-    "@codemirror/legacy-modes": "^6.4.3"
+    "lezer-macaulay2": "^0.3.0"
   },
   "devDependencies": {
     "@codemirror/state": "^6.5.2",
