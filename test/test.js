@@ -1,4 +1,4 @@
-import { macaulay2 } from "../dist/index.js";
+import { macaulay2, macaulay2Language } from "../dist/index.js";
 import { fileTests } from "@lezer/generator/dist/test";
 import { CompletionContext } from "@codemirror/autocomplete";
 import {
@@ -7,6 +7,12 @@ import {
   getIndentation,
 } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
+import {
+  highlightTree,
+  styleTags,
+  tagHighlighter,
+  tags,
+} from "@lezer/highlight";
 import * as assert from "assert";
 
 import * as fs from "fs";
@@ -43,6 +49,20 @@ function complete(doc, pos = doc.length) {
   let [source] = state.languageDataAt("autocomplete", pos);
   let result = source(new CompletionContext(state, pos, true));
   return result?.options.map(({ label, type }) => `${label}:${type}`);
+}
+
+// Retag builtin types as tagName with the props option, and return the parts
+// of doc that get that tag.
+function tagNames(doc) {
+  let { language } = macaulay2({
+    props: [styleTags({ BuiltinType: tags.tagName })],
+  });
+  let highlighter = tagHighlighter([{ tag: tags.tagName, class: "t" }]);
+  let tagged = [];
+  highlightTree(language.parser.parse(doc), highlighter, (from, to) =>
+    tagged.push(doc.slice(from, to)),
+  );
+  return tagged;
 }
 
 // The fold range starting on the first line of doc.
@@ -104,6 +124,25 @@ describe("language support", function () {
           "TripleSlashString",
         );
       }
+    });
+  });
+
+  describe("props", function () {
+    it("applies at the top level", function () {
+      assert.deepEqual(tagNames("QQ"), ["QQ"]);
+    });
+
+    it("applies in TEST blocks", function () {
+      assert.deepEqual(tagNames("TEST ///\nQQ\n///"), ["QQ"]);
+    });
+
+    it("applies in docstring examples", function () {
+      let doc = "doc ///\nKey\n  x\nExample\n  QQ\n///";
+      assert.deepEqual(tagNames(doc), ["QQ"]);
+    });
+
+    it("leaves the shared language alone without props", function () {
+      assert.equal(macaulay2().language, macaulay2Language);
     });
   });
 
