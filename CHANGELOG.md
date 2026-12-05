@@ -1,3 +1,10 @@
+## version 0.4.1
+
+- Release date: 2026-12-04
+- Add a `props` option to `macaulay2()` for extra node props, which, unlike
+  props added with `macaulay2Language.configure()`, also apply in TEST blocks
+  and docstrings
+
 ## version 0.4.0
 
 - Release date: 2026-12-04
