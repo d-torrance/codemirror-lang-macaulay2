@@ -8,6 +8,7 @@ import {
   indentNodeProp,
 } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
+import type { NodePropSource } from "@lezer/common";
 import { configureNesting, parser, simpleDocParser } from "lezer-macaulay2";
 import { constants, functions, keywords, types } from "./completions.js";
 
@@ -23,42 +24,48 @@ const foldDelimited =
         : node.to,
   });
 
-// Also parses the code in TEST blocks and docstrings, so that the props and
-// language data apply there too.
-const unnestedLanguage = LRLanguage.define({
-  name: "macaulay2",
-  parser: parser.configure({
-    props: [
-      indentNodeProp.add({
-        ParenExpr: delimitedIndent({ closing: ")" }),
-        Array: delimitedIndent({ closing: "]" }),
-        List: delimitedIndent({ closing: "}" }),
-        AngleBarList: delimitedIndent({ closing: "|>" }),
-      }),
-      foldNodeProp.add({
-        "ParenExpr Array List AngleBarList": foldInside,
-        BlockComment: foldDelimited("-*", "*-"),
-        TripleSlashString: foldDelimited("///", "///"),
-      }),
-    ],
-  }),
-  languageData: {
-    commentTokens: { line: "--", block: { open: "-*", close: "*-" } },
-    closeBrackets: { brackets: ["(", "[", "{", '"'] },
-    indentOnInput: /^\s*(?:[}\])]|\|>)$/,
-  },
-});
+// The extra props come after the built-in ones, so that they override them.
+function buildLanguage(props: readonly NodePropSource[] = []) {
+  // Also parses the code in TEST blocks and docstrings, so that the props and
+  // language data apply there too.
+  const unnestedLanguage = LRLanguage.define({
+    name: "macaulay2",
+    parser: parser.configure({
+      props: [
+        indentNodeProp.add({
+          ParenExpr: delimitedIndent({ closing: ")" }),
+          Array: delimitedIndent({ closing: "]" }),
+          List: delimitedIndent({ closing: "}" }),
+          AngleBarList: delimitedIndent({ closing: "|>" }),
+        }),
+        foldNodeProp.add({
+          "ParenExpr Array List AngleBarList": foldInside,
+          BlockComment: foldDelimited("-*", "*-"),
+          TripleSlashString: foldDelimited("///", "///"),
+        }),
+        ...props,
+      ],
+    }),
+    languageData: {
+      commentTokens: { line: "--", block: { open: "-*", close: "*-" } },
+      closeBrackets: { brackets: ["(", "[", "{", '"'] },
+      indentOnInput: /^\s*(?:[}\])]|\|>)$/,
+    },
+  });
 
-const docParser = simpleDocParser.configure({
-  wrap: configureNesting({ macaulay2: unnestedLanguage.parser }),
-});
+  const docParser = simpleDocParser.configure({
+    wrap: configureNesting({ macaulay2: unnestedLanguage.parser }),
+  });
 
-export const macaulay2Language = unnestedLanguage.configure({
-  wrap: configureNesting({
-    macaulay2: unnestedLanguage.parser,
-    simpleDoc: docParser,
-  }),
-});
+  return unnestedLanguage.configure({
+    wrap: configureNesting({
+      macaulay2: unnestedLanguage.parser,
+      simpleDoc: docParser,
+    }),
+  });
+}
+
+export const macaulay2Language = buildLanguage();
 
 const withType = (labels: string[], type: string) =>
   labels.map((label) => ({ label, type }));
@@ -79,9 +86,19 @@ const completion = ifNotIn(
   ]),
 );
 
-export function macaulay2() {
+export interface Macaulay2Config {
+  // Extra node props, such as styleTags overrides. Unlike props added with
+  // macaulay2Language.configure, they also apply to the code in TEST blocks
+  // and docstrings.
+  props?: readonly NodePropSource[];
+}
+
+export function macaulay2(config: Macaulay2Config = {}) {
+  const language = config.props?.length
+    ? buildLanguage(config.props)
+    : macaulay2Language;
   return new LanguageSupport(
-    macaulay2Language,
-    macaulay2Language.data.of({ autocomplete: completion }),
+    language,
+    language.data.of({ autocomplete: completion }),
   );
 }
